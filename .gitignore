@@ -1,0 +1,41 @@
+# Data roots and downloaded archives
+raw_downloads/
+annotations/
+ee4d_motion/
+egoexo_videos*/
+smpl_data/
+
+# Prepared links / generated layouts
+takes
+takes.json
+processed_*_take_*.txt
+pilot_*_uids.txt
+pilot_*_names.txt
+
+# Visualizations and intermediate frames
+vis_*/
+*.mp4
+*.jpg
+*.png
+
+# Large / licensed data artifacts
+*.zip
+*.pt
+*.pkl
+*.vrs
+*.csv
+*.jsonl
+
+# Python / local environment
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Secrets / local config
+.env
+*.pem
+*.key
+aws_credentials*

@@ -1,0 +1,15 @@
+numpy
+torch
+torchvision
+opencv-python
+av
+joblib
+loguru
+pyrender
+trimesh
+PyOpenGL
+smplx
+projectaria-tools
+ego4d
+awscli
+huggingface_hub
