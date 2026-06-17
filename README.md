@@ -121,14 +121,9 @@ python scripts/download_egoexo_batches.py \
   --views ego \
   --chunk_size 1 \
   --num_workers 2 \
-  --yes
-```
-
-```bash
-python scripts/clean_keep_ego.py \
+  --clean-after-batch \
   --data_dir "$DATA_ROOT" \
-  --video_dirs "$DATA_ROOT/egoexo_videos_ego_fullres" \
-  --delete
+  --yes
 ```
 
 ```bash

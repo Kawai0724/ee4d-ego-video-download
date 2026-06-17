@@ -1,6 +1,7 @@
 import argparse
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -26,16 +27,30 @@ def main():
     parser.add_argument("--s3_profile", default=None)
     parser.add_argument("--yes", action="store_true")
     parser.add_argument("--dry_run", action="store_true")
+    parser.add_argument(
+        "--clean_after_batch",
+        "--clean-after-batch",
+        action="store_true",
+        help="After each successful egoexo batch, delete non-ego-RGB mp4 files from --out_dir.",
+    )
+    parser.add_argument(
+        "--data_dir",
+        default=None,
+        help="Dataset root containing takes.json. Required with --clean-after-batch.",
+    )
     args = parser.parse_args()
 
     egoexo = args.egoexo_bin or shutil.which("egoexo")
     if egoexo is None:
         raise RuntimeError("Could not find egoexo. Activate the environment that installed ego4d.")
+    if args.clean_after_batch and args.data_dir is None:
+        raise RuntimeError("--data_dir is required when using --clean-after-batch.")
 
     uids = read_lines(args.uids_file)
     if not uids:
         raise RuntimeError(f"No UIDs found in {args.uids_file}")
 
+    clean_script = Path(__file__).with_name("clean_keep_ego.py")
     total = (len(uids) + args.chunk_size - 1) // args.chunk_size
     for batch_idx, uid_batch in enumerate(batched(uids, args.chunk_size), start=1):
         cmd = [
@@ -62,8 +77,19 @@ def main():
         print(" ".join(cmd[:24]) + (" ..." if len(cmd) > 24 else ""))
         if not args.dry_run:
             subprocess.run(cmd, check=True)
+            if args.clean_after_batch:
+                clean_cmd = [
+                    sys.executable,
+                    str(clean_script),
+                    "--data_dir",
+                    args.data_dir,
+                    "--video_dirs",
+                    args.out_dir,
+                    "--delete",
+                ]
+                print(f"[{batch_idx}/{total}] Cleaning non-ego-RGB videos")
+                subprocess.run(clean_cmd, check=True)
 
 
 if __name__ == "__main__":
     main()
-
